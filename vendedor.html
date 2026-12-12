@@ -325,7 +325,7 @@
                             if ((order.sellerCode || '').toLowerCase() === (currentSeller.code || '').toLowerCase()) {
                                 const sound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
                                 sound.play().catch(() => {});
-                                showSellerToast(`🔔 ¡Nuevo pedido para ti de ${order.customerName || 'Cliente'} ($${order.total})!`);
+                                showSellerToast(` ¡Nuevo pedido para ti de ${order.customerName || 'Cliente'} ($${order.total})!`);
                             }
                         }
                     });
@@ -432,7 +432,7 @@
             document.getElementById('portalSellerSubtitle').textContent = `Código: @${currentSeller.code} • Comisión manual: $${commVal}`;
             document.getElementById('statSellerCommission').textContent = `$${commVal}`;
 
-            const storeUrl = `${getBaseUrl()}index.html?ref=${encodeURIComponent(currentSeller.code)}`;
+            const storeUrl = `${getBaseUrl()}?ref=${encodeURIComponent(currentSeller.code)}`;
             document.getElementById('myPersonalStoreUrl').textContent = storeUrl;
         }
 
@@ -490,7 +490,7 @@
                     password: nextInput
                 }));
                 closeChangePasswordModal();
-                showSellerToast('🔐 Contraseña actualizada');
+                showSellerToast(' Contraseña actualizada');
             } catch (err) {
                 console.error("Error actualizando contraseña:", err);
                 alert("No se pudo actualizar la contraseña.");
@@ -499,9 +499,9 @@
 
         window.copyMyStoreLink = function() {
             if (!currentSeller) return;
-            const url = `${getBaseUrl()}index.html?ref=${encodeURIComponent(currentSeller.code)}`;
+            const url = `${getBaseUrl()}?ref=${encodeURIComponent(currentSeller.code)}`;
             navigator.clipboard.writeText(url).then(() => {
-                showSellerToast('📋 ¡Enlace de tienda copiado!');
+                showSellerToast(' ¡Enlace de tienda copiado!');
             }).catch(() => {
                 prompt('Copia tu enlace:', url);
             });
@@ -565,7 +565,7 @@
                 });
 
                 e.target.reset();
-                showSellerToast('✅ Venta / preparación registrada');
+                showSellerToast(' Venta / preparación registrada');
             } catch (err) {
                 console.error("Error registrando venta:", err);
                 alert("No se pudo registrar la venta.");
@@ -663,3 +663,4 @@
     </script>
 </body>
 </html>
+Analizando
