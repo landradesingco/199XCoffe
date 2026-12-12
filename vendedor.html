@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Vendedor - 199X Coffee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        retroYellow: '#FACC15',
+                        retroPurple: '#7E22CE',
+                        retroFuchsia: '#DB2777',
+                        retroTurquoise: '#06B6D4'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2vlwm3IwCOwKb2n9vjfj1g6K1X7hzAxM",
+            authDomain: "x-coffee-eb14a.firebaseapp.com",
+            projectId: "x-coffee-eb14a",
+            storageBucket: "x-coffee-eb14a.firebasestorage.app",
+            messagingSenderId: "922785951408",
+            appId: "1:922785951408:web:53380553aaa9f1b8391575",
+            measurementId: "G-LQRJP964LR"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+
+            window.db = db;
+            window.collection = collection;
+            window.addDoc = addDoc;
+            window.doc = doc;
+            window.updateDoc = updateDoc;
+            window.onSnapshot = onSnapshot;
+
+            window.dispatchEvent(new Event('firebase-ready'));
+        } catch (error) {
+            console.error("Error al inicializar Firebase:", error);
+        }
+    </script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans min-h-screen">
+
+    <!-- PANTALLA DE LOGIN / CREACIÓN DE CONTRASEÑA -->
+    <div id="sellerLoginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-retroPurple/90 backdrop-blur-md p-4">
+        <div class="bg-white text-gray-800 p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-4 border-retroYellow">
+            <div class="w-20 h-20 bg-retroTurquoise rounded-full flex items-center justify-center mx-auto mb-4 text-white text-3xl shadow-inner">
+                <i class="fa-solid fa-id-badge"></i>
+            </div>
+            <h2 class="text-3xl font-black text-retroPurple mb-1">Portal Vendedor</h2>
+            <p class="text-sm text-gray-600 mb-6">Ingresa con tu código y contraseña en <strong>199X Coffee</strong></p>
+
+            <!-- FORMULARIO INICIO DE SESIÓN -->
+            <form id="loginForm" onsubmit="loginSeller(event)" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-extrabold text-retroPurple uppercase mb-1">Código de Vendedor</label>
+                    <input type="text" id="loginSellerCode" placeholder="ej. camila" required
+                        class="w-full px-4 py-3 border-2 border-retroPurple rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-retroTurquoise/30">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-retroPurple uppercase mb-1">Tu Contraseña</label>
+                    <input type="password" id="loginSellerPassword" placeholder="Escribe tu contraseña" required
+                        class="w-full px-4 py-3 border-2 border-retroTurquoise rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-retroFuchsia/30">
+                </div>
+                <button type="submit" class="w-full bg-retroFuchsia hover:opacity-95 text-white font-extrabold py-3 px-6 rounded-2xl shadow-lg transition">
+                    Entrar a mi Portal
+                </button>
+            </form>
+
+            <!-- FORMULARIO CREAR CONTRASEÑA INICIAL -->
+            <form id="setupPasswordForm" onsubmit="createInitialPassword(event)" class="hidden space-y-4 text-left">
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 text-xs text-retroPurple font-semibold">
+                    Primera vez ingresando con <strong id="setupSellerLabel"></strong>. Crea tu contraseña personal:
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-retroPurple uppercase mb-1">Nueva Contraseña</label>
+                    <input type="password" id="newSellerPassword" minlength="4" placeholder="Mínimo 4 caracteres" required
+                        class="w-full px-4 py-3 border-2 border-retroPurple rounded-2xl text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-retroPurple uppercase mb-1">Confirmar Contraseña</label>
+                    <input type="password" id="confirmSellerPassword" minlength="4" placeholder="Repite tu contraseña" required
+                        class="w-full px-4 py-3 border-2 border-retroTurquoise rounded-2xl text-sm font-bold">
+                </div>
+                <button type="submit" class="w-full bg-retroTurquoise hover:opacity-95 text-white font-extrabold py-3 px-6 rounded-2xl shadow-lg transition">
+                    Guardar Contraseña y Entrar
+                </button>
+                <button type="button" onclick="togglePasswordMode(false)" class="w-full text-xs text-gray-500 hover:underline font-bold pt-1">
+                    Volver a iniciar sesión
+                </button>
+            </form>
+
+            <div id="setupTriggerBox" class="mt-4 pt-3 border-t border-gray-200">
+                <button type="button" onclick="togglePasswordMode(true)" class="text-xs text-retroPurple hover:underline font-extrabold">
+                    ¿Primera vez aquí? Crea tu contraseña con tu código
+                </button>
+            </div>
+
+            <p id="loginErrorMsg" class="text-xs text-red-600 font-bold mt-3 hidden"></p>
+            <div class="mt-3">
+                <a href="index.html" class="text-xs text-gray-500 hover:underline font-semibold">Ir a la Tienda Pública</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CAMBIAR CONTRASEÑA -->
+    <div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white text-gray-800 p-6 rounded-3xl max-w-sm w-full border-4 border-retroTurquoise space-y-4">
+            <h3 class="text-xl font-black text-retroPurple">Cambiar mi Contraseña</h3>
+            <form onsubmit="changeSellerPassword(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-retroPurple mb-1">Contraseña Actual</label>
+                    <input type="password" id="currentPassInput" required class="w-full px-3 py-2 border-2 border-gray-300 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-retroPurple mb-1">Nueva Contraseña</label>
+                    <input type="password" id="updatedPassInput" minlength="4" required class="w-full px-3 py-2 border-2 border-retroTurquoise rounded-xl text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-retroTurquoise text-white font-extrabold py-2.5 rounded-xl text-xs">Guardar</button>
+                    <button type="button" onclick="closeChangePasswordModal()" class="bg-gray-200 text-gray-700 font-bold px-4 py-2.5 rounded-xl text-xs">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PORTAL PRINCIPAL DEL VENDEDOR -->
+    <div id="sellerPortal" class="hidden min-h-screen flex flex-col">
+        <header class="bg-retroPurple border-b-4 border-retroYellow shadow-xl px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-retroYellow text-retroPurple font-black text-xl px-3 py-2 rounded-xl shadow">199X</div>
+                <div>
+                    <h1 id="portalSellerTitle" class="text-xl sm:text-2xl font-black text-retroYellow">Portal de Vendedor</h1>
+                    <p id="portalSellerSubtitle" class="text-xs text-purple-200"></p>
+                </div>
+            </div>
+            <div class="flex items-center flex-wrap gap-2">
+                <button onclick="copyMyStoreLink()" class="bg-retroTurquoise text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow hover:opacity-90 flex items-center gap-2">
+                    <i class="fa-solid fa-share-nodes"></i> Copiar Mi Link
+                </button>
+                <button onclick="openChangePasswordModal()" class="bg-retroYellow text-retroPurple px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow hover:opacity-90">
+                    <i class="fa-solid fa-key"></i> Contraseña
+                </button>
+                <button onclick="logoutSeller()" class="bg-retroFuchsia text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow hover:opacity-90">
+                    <i class="fa-solid fa-right-from-bracket"></i> Salir
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
+            <!-- ENLACE PERSONAL PARA COMPARTIR -->
+            <div class="bg-gray-800 p-4 rounded-2xl border border-retroTurquoise flex flex-col md:flex-row items-center justify-between gap-3">
+                <div class="text-xs">
+                    <span class="font-bold text-retroTurquoise uppercase block">Tu enlace personal para clientes:</span>
+                    <span id="myPersonalStoreUrl" class="text-gray-200 break-all font-mono"></span>
+                </div>
+                <button onclick="copyMyStoreLink()" class="bg-retroYellow text-retroPurple font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">
+                    Copiar Enlace
+                </button>
+            </div>
+
+            <!-- MÉTRICAS DEL VENDEDOR -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroTurquoise">
+                    <span class="text-xs font-bold text-gray-400 uppercase">Mis Pedidos</span>
+                    <p id="statSellerOrdersCount" class="text-3xl font-black text-retroTurquoise mt-1">0</p>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroYellow">
+                    <span class="text-xs font-bold text-gray-400 uppercase">Ventas Entregadas</span>
+                    <p id="statSellerDeliveredSales" class="text-3xl font-black text-retroYellow mt-1">$0.00</p>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroPurple">
+                    <span class="text-xs font-bold text-gray-400 uppercase">Ventas en Proceso</span>
+                    <p id="statSellerActiveSales" class="text-3xl font-black text-purple-300 mt-1">$0.00</p>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroFuchsia">
+                    <span class="text-xs font-bold text-gray-400 uppercase">Comisión Asignada</span>
+                    <p id="statSellerCommission" class="text-3xl font-black text-retroFuchsia mt-1">$0.00</p>
+                </div>
+            </div>
+
+            <!-- REGISTRAR VENTA / PREPARACIÓN MANUAL -->
+            <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroYellow">
+                <h2 class="text-xl font-bold text-retroYellow mb-4"><i class="fa-solid fa-cash-register"></i> Registrar Venta o Preparación</h2>
+                <form onsubmit="saveSellerSale(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <select id="saleMenuProduct" onchange="fillProductPrice()" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm">
+                        <option value="">-- Seleccionar producto del menú --</option>
+                    </select>
+                    <input type="text" id="saleDetails" placeholder="Detalle o preparación (ej. 1 Latte)" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                    <input type="text" id="saleClientName" placeholder="Nombre del cliente" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                    <input type="text" id="saleClientPhone" placeholder="Teléfono / WhatsApp" class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                    <div class="flex gap-2">
+                        <input type="number" step="0.01" id="saleTotal" placeholder="Monto ($)" required class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm">
+                        <button type="submit" class="bg-retroYellow text-retroPurple font-black px-4 py-2 rounded-xl text-sm shrink-0 hover:opacity-90">
+                            Guardar
+                        </button>
+                    </div>
+                    <select id="saleInitialStatus" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-white text-xs font-bold">
+                        <option value="Pedido en Curso">Estado inicial: Pedido en Curso</option>
+                        <option value="Pendiente">Estado inicial: Pendiente</option>
+                        <option value="Entregado">Estado inicial: Entregado</option>
+                    </select>
+                    <input type="text" id="saleNotes" placeholder="Notas de preparación (opcional)" class="md:col-span-2 lg:col-span-4 bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-xs">
+                </form>
+            </div>
+
+            <!-- MIS PEDIDOS EN TIEMPO REAL -->
+            <section class="space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 bg-gray-800 p-4 rounded-2xl border border-gray-700">
+                    <h2 class="text-xl font-black text-retroTurquoise">Mis Pedidos (Enlace Personal y Ventas)</h2>
+                    <div class="flex items-center gap-3">
+                        <select id="sellerStatusFilter" onchange="renderMyOrders()" class="bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-xs font-bold">
+                            <option value="Todos">Todos los estados</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Transferencia Aceptada">Transferencia Aceptada</option>
+                            <option value="Pedido en Curso">Pedido en Curso</option>
+                            <option value="Pedido en Camino">Pedido en Camino</option>
+                            <option value="Entregado">Entregado</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                        <span class="bg-retroFuchsia text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">En Vivo</span>
+                    </div>
+                </div>
+
+                <div id="myOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <p class="text-gray-400">Cargando tus pedidos...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let globalSellers = [];
+        let globalProducts = [];
+        let globalOrders = [];
+        let currentSeller = null;
+        let isInitialSellerOrdersLoad = true;
+
+        function showSellerToast(msg) {
+            let container = document.getElementById('seller-toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'seller-toast-container';
+                container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = 'bg-[#FACC15] text-[#7E22CE] px-4 py-3 rounded-xl border-2 border-gray-900 shadow-xl font-black text-xs animate-bounce';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function getBaseUrl() {
+            const href = window.location.href;
+            const base = href.substring(0, href.lastIndexOf('/') + 1);
+            return base.includes('http') ? base : window.location.origin + '/';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const userParam = (params.get('user') || '').trim().toLowerCase();
+            if (userParam) {
+                document.getElementById('loginSellerCode').value = userParam;
+            }
+
+            if (window.db) {
+                initSellerListeners();
+            } else {
+                window.addEventListener('firebase-ready', initSellerListeners);
+            }
+        });
+
+        function initSellerListeners() {
+            const db = window.db;
+            if (!db) return;
+
+            window.onSnapshot(window.collection(db, "199x_sellers"), (snapshot) => {
+                globalSellers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                if (currentSeller) {
+                    const updatedSelf = globalSellers.find(s => s.id === currentSeller.id);
+                    if (updatedSelf) {
+                        currentSeller = updatedSelf;
+                        updateSellerHeaderAndStats();
+                    }
+                } else {
+                    const savedSession = JSON.parse(localStorage.getItem('199x_seller_session') || 'null');
+                    if (savedSession) {
+                        const found = globalSellers.find(s =>
+                            (s.code || '').toLowerCase() === (savedSession.code || '').toLowerCase() &&
+                            s.password &&
+                            String(s.password) === String(savedSession.password) &&
+                            s.active !== false
+                        );
+                        if (found) {
+                            activateSellerSession(found);
+                        }
+                    }
+                }
+            });
+
+            window.onSnapshot(window.collection(db, "199x_products"), (snapshot) => {
+                globalProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                populateMenuDropdown();
+            });
+
+            window.onSnapshot(window.collection(db, "199x_orders"), (snapshot) => {
+                if (currentSeller && !isInitialSellerOrdersLoad) {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            const order = change.doc.data();
+                            if ((order.sellerCode || '').toLowerCase() === (currentSeller.code || '').toLowerCase()) {
+                                const sound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+                                sound.play().catch(() => {});
+                                showSellerToast(`🔔 ¡Nuevo pedido para ti de ${order.customerName || 'Cliente'} ($${order.total})!`);
+                            }
+                        }
+                    });
+                }
+                if (isInitialSellerOrdersLoad && currentSeller) {
+                    isInitialSellerOrdersLoad = false;
+                }
+
+                globalOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (currentSeller) {
+                    renderMyOrders();
+                    updateSellerStats();
+                }
+            });
+        }
+
+        window.togglePasswordMode = function(isSetup) {
+            const errorEl = document.getElementById('loginErrorMsg');
+            errorEl.classList.add('hidden');
+
+            document.getElementById('loginForm').classList.toggle('hidden', isSetup);
+            document.getElementById('setupPasswordForm').classList.toggle('hidden', !isSetup);
+            document.getElementById('setupTriggerBox').classList.toggle('hidden', isSetup);
+
+            const code = document.getElementById('loginSellerCode').value.trim().toLowerCase();
+            document.getElementById('setupSellerLabel').textContent = code ? `@${code}` : 'tu código';
+        };
+
+        window.createInitialPassword = async function(e) {
+            e.preventDefault();
+            const code = document.getElementById('loginSellerCode').value.trim().toLowerCase();
+            const pass1 = document.getElementById('newSellerPassword').value;
+            const pass2 = document.getElementById('confirmSellerPassword').value;
+            const errorEl = document.getElementById('loginErrorMsg');
+
+            const seller = globalSellers.find(s => (s.code || '').toLowerCase() === code && s.active !== false);
+            if (!seller) {
+                errorEl.textContent = 'No existe un vendedor activo con ese código.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (seller.password) {
+                errorEl.textContent = 'Este vendedor ya tiene una contraseña creada. Inicia sesión con ella.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (pass1 !== pass2) {
+                errorEl.textContent = 'Las contraseñas no coinciden.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                await window.updateDoc(window.doc(window.db, "199x_sellers", seller.id), {
+                    password: pass1
+                });
+                errorEl.classList.add('hidden');
+                localStorage.setItem('199x_seller_session', JSON.stringify({ code: seller.code, password: pass1 }));
+                activateSellerSession({ ...seller, password: pass1 });
+            } catch (err) {
+                console.error("Error creando contraseña:", err);
+                errorEl.textContent = 'No se pudo guardar la contraseña.';
+                errorEl.classList.remove('hidden');
+            }
+        };
+
+        window.loginSeller = function(e) {
+            e.preventDefault();
+            const code = document.getElementById('loginSellerCode').value.trim().toLowerCase();
+            const password = document.getElementById('loginSellerPassword').value;
+            const errorEl = document.getElementById('loginErrorMsg');
+
+            const match = globalSellers.find(s => (s.code || '').toLowerCase() === code && s.active !== false);
+
+            if (!match) {
+                errorEl.textContent = 'Código de vendedor no encontrado.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (!match.password) {
+                errorEl.textContent = 'Aún no tienes contraseña. Haz clic en "¿Primera vez aquí? Crea tu contraseña".';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (String(match.password) !== String(password)) {
+                errorEl.textContent = 'Contraseña incorrecta.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            localStorage.setItem('199x_seller_session', JSON.stringify({ code: match.code, password: match.password }));
+            activateSellerSession(match);
+        };
+
+        function updateSellerHeaderAndStats() {
+            if (!currentSeller) return;
+            const commVal = Number(currentSeller.manualCommission || 0).toFixed(2);
+            document.getElementById('portalSellerTitle').textContent = `Hola, ${currentSeller.name}`;
+            document.getElementById('portalSellerSubtitle').textContent = `Código: @${currentSeller.code} • Comisión manual: $${commVal}`;
+            document.getElementById('statSellerCommission').textContent = `$${commVal}`;
+
+            const storeUrl = `${getBaseUrl()}index.html?ref=${encodeURIComponent(currentSeller.code)}`;
+            document.getElementById('myPersonalStoreUrl').textContent = storeUrl;
+        }
+
+        function activateSellerSession(seller) {
+            currentSeller = seller;
+            isInitialSellerOrdersLoad = true;
+
+            document.getElementById('sellerLoginScreen').classList.add('hidden');
+            document.getElementById('sellerPortal').classList.remove('hidden');
+
+            updateSellerHeaderAndStats();
+            renderMyOrders();
+            updateSellerStats();
+        }
+
+        window.logoutSeller = function() {
+            localStorage.removeItem('199x_seller_session');
+            currentSeller = null;
+            document.getElementById('sellerPortal').classList.add('hidden');
+            document.getElementById('sellerLoginScreen').classList.remove('hidden');
+        };
+
+        window.openChangePasswordModal = function() {
+            document.getElementById('currentPassInput').value = '';
+            document.getElementById('updatedPassInput').value = '';
+            const modal = document.getElementById('changePasswordModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeChangePasswordModal = function() {
+            const modal = document.getElementById('changePasswordModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.changeSellerPassword = async function(e) {
+            e.preventDefault();
+            if (!currentSeller) return;
+            const currentInput = document.getElementById('currentPassInput').value;
+            const nextInput = document.getElementById('updatedPassInput').value;
+
+            if (String(currentSeller.password || '') !== String(currentInput)) {
+                alert('Tu contraseña actual no es correcta.');
+                return;
+            }
+
+            try {
+                await window.updateDoc(window.doc(window.db, "199x_sellers", currentSeller.id), {
+                    password: nextInput
+                });
+                currentSeller.password = nextInput;
+                localStorage.setItem('199x_seller_session', JSON.stringify({
+                    code: currentSeller.code,
+                    password: nextInput
+                }));
+                closeChangePasswordModal();
+                showSellerToast('🔐 Contraseña actualizada');
+            } catch (err) {
+                console.error("Error actualizando contraseña:", err);
+                alert("No se pudo actualizar la contraseña.");
+            }
+        };
+
+        window.copyMyStoreLink = function() {
+            if (!currentSeller) return;
+            const url = `${getBaseUrl()}index.html?ref=${encodeURIComponent(currentSeller.code)}`;
+            navigator.clipboard.writeText(url).then(() => {
+                showSellerToast('📋 ¡Enlace de tienda copiado!');
+            }).catch(() => {
+                prompt('Copia tu enlace:', url);
+            });
+        };
+
+        function populateMenuDropdown() {
+            const select = document.getElementById('saleMenuProduct');
+            if (!select) return;
+            const prev = select.value;
+            select.innerHTML = '<option value="">-- Seleccionar producto del menú --</option>';
+            globalProducts
+                .filter(p => p.status !== 'oculto')
+                .forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.dataset.name = p.name;
+                    opt.dataset.price = p.price || 0;
+                    opt.textContent = `${p.name} ($${Number(p.price || 0).toFixed(2)})`;
+                    select.appendChild(opt);
+                });
+            if (prev) select.value = prev;
+        }
+
+        window.fillProductPrice = function() {
+            const select = document.getElementById('saleMenuProduct');
+            const opt = select.options[select.selectedIndex];
+            if (!opt || !opt.value) return;
+            document.getElementById('saleDetails').value = opt.dataset.name || '';
+            document.getElementById('saleTotal').value = opt.dataset.price || '';
+        };
+
+        window.saveSellerSale = async function(e) {
+            e.preventDefault();
+            if (!currentSeller) return;
+
+            const details = document.getElementById('saleDetails').value.trim();
+            const customerName = document.getElementById('saleClientName').value.trim();
+            const customerPhone = document.getElementById('saleClientPhone').value.trim();
+            const total = parseFloat(document.getElementById('saleTotal').value) || 0;
+            const status = document.getElementById('saleInitialStatus').value;
+            const notes = document.getElementById('saleNotes').value.trim();
+
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+            try {
+                await window.addDoc(window.collection(window.db, "199x_orders"), {
+                    channel: 'Portal Vendedor',
+                    sellerCode: currentSeller.code,
+                    sellerName: currentSeller.name,
+                    customerName,
+                    customerPhone,
+                    items: [{ name: details, qty: 1, price: total }],
+                    subtotal: total,
+                    total,
+                    status,
+                    notes,
+                    date: dateStr,
+                    time: now.toLocaleTimeString(),
+                    createdAt: Date.now()
+                });
+
+                e.target.reset();
+                showSellerToast('✅ Venta / preparación registrada');
+            } catch (err) {
+                console.error("Error registrando venta:", err);
+                alert("No se pudo registrar la venta.");
+            }
+        };
+
+        function getMyOrders() {
+            if (!currentSeller) return [];
+            const code = (currentSeller.code || '').toLowerCase();
+            return globalOrders
+                .filter(o => (o.sellerCode || '').toLowerCase() === code)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function updateSellerStats() {
+            if (!currentSeller) return;
+            const mine = getMyOrders();
+            const delivered = mine.filter(o => (o.status || 'Pendiente') === 'Entregado');
+            const active = mine.filter(o => !['Entregado', 'Cancelado'].includes(o.status || 'Pendiente'));
+
+            const deliveredSum = delivered.reduce((sum, o) => sum + Number(o.total || 0), 0);
+            const activeSum = active.reduce((sum, o) => sum + Number(o.total || 0), 0);
+            const manualComm = Number(currentSeller.manualCommission || 0);
+
+            document.getElementById('statSellerOrdersCount').textContent = mine.length;
+            document.getElementById('statSellerDeliveredSales').textContent = `$${deliveredSum.toFixed(2)}`;
+            document.getElementById('statSellerActiveSales').textContent = `$${activeSum.toFixed(2)}`;
+            document.getElementById('statSellerCommission').textContent = `$${manualComm.toFixed(2)}`;
+        }
+
+        window.renderMyOrders = function() {
+            const grid = document.getElementById('myOrdersGrid');
+            if (!grid || !currentSeller) return;
+
+            const statusFilter = document.getElementById('sellerStatusFilter')?.value || 'Todos';
+            const mine = getMyOrders().filter(o => statusFilter === 'Todos' || (o.status || 'Pendiente') === statusFilter);
+
+            if (mine.length === 0) {
+                grid.innerHTML = '<p class="text-gray-400 col-span-full">Aún no tienes pedidos registrados con este filtro.</p>';
+                return;
+            }
+
+            grid.innerHTML = mine.map(order => {
+                const itemsHtml = (order.items || []).map(i => `<li class="text-sm">• ${i.name} x${i.qty} ($${i.price})</li>`).join('');
+                const phoneClean = (order.customerPhone || '').replace(/[^0-9]/g, '');
+                const currentStatus = order.status || 'Pendiente';
+
+                return `
+                    <div class="bg-gray-800 p-5 rounded-2xl border-2 ${currentStatus === 'Entregado' ? 'border-emerald-500' : 'border-retroYellow'} flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <span class="text-xs bg-retroPurple text-retroYellow px-2 py-1 rounded font-bold">${order.channel || 'Web'}</span>
+                                    <h3 class="text-lg font-black text-white mt-1">${order.customerName || 'Cliente'}</h3>
+                                    <p class="text-xs text-gray-400">${order.customerPhone || ''} • ${order.date || ''} ${order.time || ''}</p>
+                                    ${order.customerAddress ? `<p class="text-xs text-retroTurquoise mt-1"><i class="fa-solid fa-location-dot"></i> ${order.customerAddress}</p>` : ''}
+                                </div>
+                                <span class="text-retroTurquoise font-black text-lg">$${Number(order.total || 0).toFixed(2)}</span>
+                            </div>
+                            <ul class="mb-3 bg-gray-900 p-3 rounded-xl">${itemsHtml}</ul>
+                            ${order.notes ? `<p class="text-xs text-gray-300 bg-gray-900/70 p-2 rounded-lg mb-3"><b>Nota:</b> ${order.notes}</p>` : ''}
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-gray-700">
+                            <label class="block text-xs font-bold text-retroYellow">Cambiar Estado:</label>
+                            <select onchange="updateMyOrderStatus('${order.id}', this.value)" class="w-full bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="Pendiente" ${currentStatus === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                                <option value="Transferencia Aceptada" ${currentStatus === 'Transferencia Aceptada' ? 'selected' : ''}>Transferencia Aceptada</option>
+                                <option value="Pedido en Curso" ${currentStatus === 'Pedido en Curso' ? 'selected' : ''}>Pedido en Curso</option>
+                                <option value="Pedido en Camino" ${currentStatus === 'Pedido en Camino' ? 'selected' : ''}>Pedido en Camino</option>
+                                <option value="Entregado" ${currentStatus === 'Entregado' ? 'selected' : ''}>Entregado</option>
+                                <option value="Cancelado" ${currentStatus === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                            </select>
+
+                            ${phoneClean ? `
+                                <a href="https://wa.me/1${phoneClean}?text=Hola%20${encodeURIComponent(order.customerName || '')},%20tu%20pedido%20en%20199X%20Coffee%20se%20encuentra%20en%20estado:%20*${encodeURIComponent(currentStatus)}*" target="_blank" class="w-full inline-block bg-green-600 text-white text-center py-2 rounded-xl text-xs font-bold hover:opacity-90">
+                                    <i class="fa-brands fa-whatsapp"></i> Avisar por WhatsApp
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.updateMyOrderStatus = async function(orderId, newStatus) {
+            try {
+                await window.updateDoc(window.doc(window.db, "199x_orders", orderId), { status: newStatus });
+                showSellerToast(`Estado actualizado a: ${newStatus}`);
+            } catch (err) {
+                console.error("Error actualizando estado:", err);
+                alert("No se pudo actualizar el estado.");
+            }
+        };
+    </script>
+</body>
+</html>
