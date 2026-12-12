@@ -350,13 +350,12 @@
             <section id="section-sellers" class="admin-section hidden space-y-6">
                 <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroTurquoise">
                     <h2 id="sellerFormTitle" class="text-xl font-bold text-retroTurquoise mb-4">Registrar / Editar Vendedor</h2>
-                    <form id="sellerForm" onsubmit="saveSeller(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <form id="sellerForm" onsubmit="saveSeller(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <input type="hidden" id="editingSellerId">
                         <input type="text" id="sellerName" placeholder="Nombre del vendedor (ej. Camila)" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
                         <input type="text" id="sellerCode" placeholder="Código URL (ej. camila, sin espacios)" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
-                        <input type="number" step="0.01" min="0" max="100" id="sellerCommissionRate" placeholder="Comisión (%)" class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
                         <input type="number" step="0.01" min="0" max="100" id="sellerCommissionRate" placeholder="Comisión (%)" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
-                        <div class="md:col-span-4 flex gap-3">
+                        <div class="md:col-span-3 flex gap-3">
                             <button type="submit" class="bg-retroTurquoise text-white font-bold py-2.5 px-6 rounded-xl shadow hover:opacity-90 text-sm">Guardar Vendedor</button>
                             <button type="button" onclick="resetSellerForm()" class="bg-gray-700 text-gray-200 font-bold py-2.5 px-4 rounded-xl text-sm">Limpiar</button>
                         </div>
