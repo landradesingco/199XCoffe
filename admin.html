@@ -105,6 +105,7 @@
             <button onclick="switchTab('menu')" id="tab-menu" class="admin-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-700 text-gray-300 hover:bg-gray-600 transition">Gestión de Menú</button>
             <button onclick="switchTab('inventory')" id="tab-inventory" class="admin-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-700 text-gray-300 hover:bg-gray-600 transition">Inventario</button>
             <button onclick="switchTab('accounting')" id="tab-accounting" class="admin-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-700 text-gray-300 hover:bg-gray-600 transition">Contabilidad & Métricas</button>
+            <button onclick="switchTab('sellers')" id="tab-sellers" class="admin-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-700 text-gray-300 hover:bg-gray-600 transition">Vendedores</button>
         </nav>
 
         <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
@@ -195,9 +196,9 @@
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-retroYellow mb-1">Estatus del Producto:</label>
                             <select id="prodStatus" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-xs">
-                                <option value="disponible">🟢 Disponible</option>
-                                <option value="agotado">🔴 Agotado (Mostrar con aviso)</option>
-                                <option value="oculto">👁️ Oculto (No mostrar en la web)</option>
+                                <option value="disponible"> Disponible</option>
+                                <option value="agotado"> Agotado (Mostrar con aviso)</option>
+                                <option value="oculto"> Oculto (No mostrar en la web)</option>
                             </select>
                         </div>
                         
@@ -254,9 +255,9 @@
 
                     <!-- BUSCADOR Y BOTÓN DE CIERRE DE MES -->
                     <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
-                        <input type="text" id="inventorySearchInput" oninput="renderInventoryTable()" placeholder="🔍 Buscar insumo en inventario..." class="w-full md:w-80 bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                        <input type="text" id="inventorySearchInput" oninput="renderInventoryTable()" placeholder=" Buscar insumo en inventario..." class="w-full md:w-80 bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
                         <button onclick="performMonthlyClose()" class="w-full md:w-auto bg-retroPurple text-retroYellow font-bold px-4 py-2 rounded-xl text-xs border border-retroYellow shadow hover:opacity-90">
-                            🔄 Realizar Cierre de Mes (Arrastrar Sobrante)
+                             Realizar Cierre de Mes (Arrastrar Sobrante)
                         </button>
                     </div>
 
@@ -282,7 +283,6 @@
 
             <!-- 5. CONTABILIDAD Y MÉTRICAS -->
             <section id="section-accounting" class="admin-section hidden space-y-6">
-                <!-- Filtros de Contabilidad -->
                 <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 flex flex-wrap justify-between items-center gap-4">
                     <div class="flex items-center gap-3">
                         <label class="text-xs font-bold text-retroYellow">Filtrar por Día:</label>
@@ -296,7 +296,6 @@
                     </div>
                 </div>
 
-                <!-- Tarjetas de Totales -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroTurquoise">
                         <h3 class="text-sm font-bold text-gray-400 uppercase">Ventas Totales (Aceptadas)</h3>
@@ -312,7 +311,6 @@
                     </div>
                 </div>
 
-                <!-- Métricas de Rendimiento Mensual -->
                 <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroPurple">
                     <h3 class="text-lg font-bold text-retroYellow mb-3"><i class="fa-solid fa-chart-line"></i> Métricas & Rendimiento Mensual</h3>
                     <div id="monthlyMetricsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -320,7 +318,6 @@
                     </div>
                 </div>
 
-                <!-- Registro y Egresos -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
                         <h3 class="text-lg font-bold text-retroYellow mb-4">Registrar Gasto o Pago de Nómina</h3>
@@ -342,6 +339,28 @@
                 </div>
             </section>
 
+            <!-- 6. VENDEDORES -->
+            <section id="section-sellers" class="admin-section hidden space-y-6">
+                <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroTurquoise">
+                    <h2 id="sellerFormTitle" class="text-xl font-bold text-retroTurquoise mb-4">Registrar / Editar Vendedor</h2>
+                    <form id="sellerForm" onsubmit="saveSeller(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input type="hidden" id="editingSellerId">
+                        <input type="text" id="sellerName" placeholder="Nombre del vendedor (ej. Camila)" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                        <input type="text" id="sellerCode" placeholder="Código URL (ej. camila, sin espacios)" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                        <input type="text" id="sellerPin" placeholder="PIN de acceso (ej. 1234)" maxlength="6" required class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                        <input type="number" step="0.1" id="sellerCommission" placeholder="Comisión % (opcional, ej. 10)" class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
+                        <div class="md:col-span-4 flex gap-3">
+                            <button type="submit" class="bg-retroTurquoise text-white font-bold py-2.5 px-6 rounded-xl shadow hover:opacity-90 text-sm">Guardar Vendedor</button>
+                            <button type="button" onclick="resetSellerForm()" class="bg-gray-700 text-gray-200 font-bold py-2.5 px-4 rounded-xl text-sm">Limpiar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="sellersListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <p class="text-gray-400">Cargando vendedores...</p>
+                </div>
+            </section>
+
         </main>
     </div>
 
@@ -350,7 +369,24 @@
         let globalOrders = [];
         let globalExpenses = [];
         let globalInventoryData = [];
+        let globalSellers = [];
         let currentAdminCat = 'Todos';
+        let isInitialOrdersLoad = true;
+
+        function showAdminToast(msg) {
+            let container = document.getElementById('admin-toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'admin-toast-container';
+                container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = 'bg-[#FACC15] text-[#7E22CE] px-4 py-3 rounded-xl border-2 border-gray-900 shadow-xl font-black text-xs animate-bounce';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
 
         function verifyPin(e) {
             e.preventDefault();
@@ -398,8 +434,27 @@
             const db = window.db;
             if(!db) return;
 
-            // Escuchar Órdenes
+            // Escuchar Órdenes con Alerta de Sonido y Notificación
             window.onSnapshot(window.collection(db, "199x_orders"), (snapshot) => {
+                if (isInitialOrdersLoad) {
+                    isInitialOrdersLoad = false;
+                    globalOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderOrders();
+                    renderAccounting();
+                    return;
+                }
+
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const newOrder = change.doc.data();
+                        const notificationSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+                        notificationSound.play().catch(error => {
+                            console.log("El navegador requiere interacción previa para reproducir audio:", error);
+                        });
+                        showAdminToast(`🔔 ¡Nuevo pedido de ${newOrder.customerName || 'Cliente'} por $${newOrder.total}!`);
+                    }
+                });
+
                 globalOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderOrders();
                 renderAccounting();
@@ -425,6 +480,12 @@
                 globalExpenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAccounting();
             });
+
+            // Escuchar Vendedores
+            window.onSnapshot(window.collection(db, "199x_sellers"), (snapshot) => {
+                globalSellers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderSellers();
+            });
         }
 
         // Renderizar Órdenes con Filtros y Botón Eliminar
@@ -446,6 +507,7 @@
                 const itemsList = order.items ? order.items.map(i => `<li class="text-sm">• ${i.name} x${i.qty} ($${i.price})</li>`).join('') : '';
                 const phoneClean = (order.customerPhone || order.phone || '').replace(/[^0-9]/g, '');
                 const currentStatus = order.status || 'Pendiente';
+                const sellerLabel = order.sellerName || order.sellerCode || 'Tienda General';
                 
                 const div = document.createElement('div');
                 div.className = `bg-gray-800 p-5 rounded-2xl border-2 ${currentStatus === 'Transferencia Aceptada' ? 'border-green-500' : 'border-retroYellow'}`;
@@ -453,6 +515,7 @@
                     <div class="flex justify-between items-start mb-3">
                         <div>
                             <span class="text-xs bg-retroPurple text-retroYellow px-2 py-1 rounded font-bold">${order.channel || 'Web'}</span>
+                            <span class="text-xs bg-retroTurquoise/20 text-retroTurquoise border border-retroTurquoise/50 px-2 py-1 rounded font-bold ml-1">Vendedor: ${sellerLabel}</span>
                             <h3 class="text-lg font-black text-white mt-1">${order.customerName}</h3>
                             <p class="text-xs text-gray-400">${order.customerPhone || ''} • ${order.date || ''} ${order.time || ''}</p>
                             ${order.customerAddress ? `<p class="text-xs text-retroTurquoise mt-1"><i class="fa-solid fa-location-dot"></i> ${order.customerAddress}</p>` : ''}
@@ -550,8 +613,8 @@
                     <td class="py-3 px-4 text-retroTurquoise">RD$ ${price.toFixed(2)}</td>
                     <td class="py-3 px-4 text-retroYellow font-bold">RD$ ${totalInvestment.toFixed(2)}</td>
                     <td class="py-3 px-4 text-center space-x-1">
-                        <button onclick="restockItem('${item.id}', ${stock}, '${encodeURIComponent(item.name)}')" class="bg-retroTurquoise text-white px-2 py-1 rounded-lg text-xs font-bold hover:opacity-90" title="Sumar stock">➕</button>
-                        <button onclick="deductStock('${item.id}', ${stock}, '${encodeURIComponent(item.name)}')" class="bg-orange-500 text-white px-2 py-1 rounded-lg text-xs font-bold hover:opacity-90" title="Descontar stock">➖</button>
+                        <button onclick="restockItem('${item.id}', ${stock}, '${encodeURIComponent(item.name)}')" class="bg-retroTurquoise text-white px-2 py-1 rounded-lg text-xs font-bold hover:opacity-90" title="Sumar stock">+</button>
+                        <button onclick="deductStock('${item.id}', ${stock}, '${encodeURIComponent(item.name)}')" class="bg-orange-500 text-white px-2 py-1 rounded-lg text-xs font-bold hover:opacity-90" title="Descontar stock">-</button>
                         <button onclick="editInventoryItem('${item.id}', '${encodeURIComponent(item.name)}', ${initialStock}, ${stock}, ${price}, '${encodeURIComponent(item.unit)}')" class="bg-retroYellow text-retroPurple px-2 py-1 rounded-lg text-xs font-bold hover:opacity-90">Editar</button>
                         <button onclick="deleteInventoryItem('${item.id}')" class="bg-red-600 text-white px-2 py-1 rounded-lg text-xs font-bold hover:opacity-90">Eliminar</button>
                     </td>
@@ -567,7 +630,6 @@
                 const added = parseFloat(qtyToAdd);
                 const newStock = currentStock + added;
                 
-                // Buscar el insumo actual para sumarle también al Stock Inicial existente
                 const itemObj = globalInventoryData.find(i => i.id === id);
                 const currentInitial = itemObj && itemObj.initialStock !== undefined ? parseFloat(itemObj.initialStock) : currentStock;
                 const newInitialStock = currentInitial + added;
@@ -786,10 +848,10 @@
             grid.innerHTML = filtered.map(prod => {
                 const currentStatus = prod.status || 'disponible';
                 const statusBadge = currentStatus === 'agotado' 
-                    ? '<span class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">🔴 Agotado</span>' 
+                    ? '<span class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold"> Agotado</span>' 
                     : currentStatus === 'oculto' 
-                    ? '<span class="bg-gray-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">👁️ Oculto</span>' 
-                    : '<span class="bg-green-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">🟢 Disponible</span>';
+                    ? '<span class="bg-gray-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold"> Oculto</span>' 
+                    : '<span class="bg-green-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold"> Disponible</span>';
 
                 return `
                     <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 flex flex-col justify-between">
@@ -977,6 +1039,123 @@
             document.getElementById('expAmount').value = '';
             alert('¡Egreso registrado con éxito!');
         }
+
+        // Gestión de Vendedores
+        function getBaseUrl() {
+            const href = window.location.href;
+            const base = href.substring(0, href.lastIndexOf('/') + 1);
+            return base.includes('http') ? base : window.location.origin + '/';
+        }
+
+        window.saveSeller = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingSellerId').value;
+            const name = document.getElementById('sellerName').value.trim();
+            const code = document.getElementById('sellerCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            const pin = document.getElementById('sellerPin').value.trim();
+            const commission = parseFloat(document.getElementById('sellerCommission').value) || 0;
+
+            if (!code) {
+                alert('Escribe un código válido sin espacios (ej. camila).');
+                return;
+            }
+
+            const data = { name, code, pin, commission, active: true };
+            try {
+                if (id) {
+                    await window.updateDoc(window.doc(window.db, "199x_sellers", id), data);
+                } else {
+                    await window.addDoc(window.collection(window.db, "199x_sellers"), data);
+                }
+                resetSellerForm();
+            } catch (err) {
+                console.error("Error guardando vendedor:", err);
+                alert("Error al guardar vendedor.");
+            }
+        };
+
+        window.resetSellerForm = function() {
+            document.getElementById('sellerForm').reset();
+            document.getElementById('editingSellerId').value = '';
+            document.getElementById('sellerFormTitle').innerText = 'Registrar / Editar Vendedor';
+        };
+
+        window.editSeller = function(id) {
+            const s = globalSellers.find(item => item.id === id);
+            if (!s) return;
+            document.getElementById('editingSellerId').value = s.id;
+            document.getElementById('sellerName').value = s.name || '';
+            document.getElementById('sellerCode').value = s.code || '';
+            document.getElementById('sellerPin').value = s.pin || '';
+            document.getElementById('sellerCommission').value = s.commission || '';
+            document.getElementById('sellerFormTitle').innerText = 'Editando Vendedor';
+            switchTab('sellers');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteSeller = async function(id) {
+            if (confirm('¿Eliminar este vendedor?')) {
+                await window.deleteDoc(window.doc(window.db, "199x_sellers", id));
+            }
+        };
+
+        window.copySellerLink = function(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                alert('¡Enlace copiado al portapapeles!');
+            }).catch(() => {
+                prompt('Copia este enlace:', url);
+            });
+        };
+
+        window.renderSellers = function() {
+            const container = document.getElementById('sellersListContainer');
+            if (!container) return;
+
+            if (globalSellers.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 col-span-full">Aún no hay vendedores registrados.</p>';
+                return;
+            }
+
+            const base = getBaseUrl();
+            container.innerHTML = globalSellers.map(s => {
+                const storeLink = `${base}index.html?ref=${encodeURIComponent(s.code)}`;
+                const portalLink = `${base}vendedor.html?user=${encodeURIComponent(s.code)}`;
+                return `
+                    <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroPurple space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-lg font-black text-white">${s.name}</h3>
+                                <p class="text-xs text-retroYellow font-bold">@${s.code} • PIN: ${s.pin}</p>
+                            </div>
+                            <span class="bg-retroFuchsia text-white text-xs px-2.5 py-1 rounded-full font-bold">${s.commission || 0}% com.</span>
+                        </div>
+
+                        <div class="bg-gray-900 p-3 rounded-xl space-y-2 text-xs">
+                            <div>
+                                <span class="text-gray-400 block mb-1">Link de Tienda para Clientes:</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" readonly value="${storeLink}" class="w-full bg-gray-800 text-retroTurquoise px-2 py-1 rounded border border-gray-700 text-[11px]">
+                                    <button onclick="copySellerLink('${storeLink}')" class="bg-retroTurquoise text-white px-2.5 py-1 rounded font-bold shrink-0">Copiar</button>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block mb-1">Link de su Portal:</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" readonly value="${portalLink}" class="w-full bg-gray-800 text-retroYellow px-2 py-1 rounded border border-gray-700 text-[11px]">
+                                    <button onclick="copySellerLink('${portalLink}')" class="bg-retroYellow text-retroPurple px-2.5 py-1 rounded font-bold shrink-0">Copiar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-2 border-t border-gray-700">
+                            <button onclick="editSeller('${s.id}')" class="flex-1 bg-retroTurquoise text-white py-1.5 rounded-lg text-xs font-bold">Editar</button>
+                            <button onclick="deleteSeller('${s.id}')" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
     </script>
 </body>
 </html>
+```[cite: 2, 4]
