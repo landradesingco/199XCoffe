@@ -425,31 +425,33 @@
             activateSellerSession(match);
         };
 
+        function getSellerCommissionRate() {
+            if (!currentSeller) return 0;
+            return Number(currentSeller.commissionRate ?? currentSeller.manualCommission ?? 0);
+        }
+
+        function getOrderCommission(order) {
+            if (!currentSeller || !order) return 0;
+            if ((order.status || 'Pendiente') !== 'Entregado') return 0;
+            const rate = getSellerCommissionRate();
+            const orderTotal = Number(order.total || 0);
+            return (orderTotal * rate) / 100;
+        }
+
         function getSellerCommissionAmount() {
             if (!currentSeller) return 0;
             const mine = getMyOrders();
-            const delivered = mine.filter(o => (o.status || 'Pendiente') === 'Entregado');
-            if (delivered.length === 0) return 0;
-
-            const manualComm = Number(currentSeller.manualCommission || 0);
-            const rate = Number(currentSeller.commissionRate || 0);
-            const deliveredSum = delivered.reduce((sum, o) => sum + Number(o.total || 0), 0);
-
-            if (manualComm > 0) {
-                return manualComm * delivered.length;
-            }
-            if (rate > 0) {
-                return (deliveredSum * rate) / 100;
-            }
-            return 0;
+            return mine
+                .filter(o => (o.status || 'Pendiente') === 'Entregado')
+                .reduce((sum, o) => sum + getOrderCommission(o), 0);
         }
 
         function updateSellerHeaderAndStats() {
             if (!currentSeller) return;
             const totalComm = getSellerCommissionAmount().toFixed(2);
-            const baseComm = Number(currentSeller.manualCommission || 0).toFixed(2);
+            const rate = getSellerCommissionRate();
             document.getElementById('portalSellerTitle').textContent = `Hola, ${currentSeller.name}`;
-            document.getElementById('portalSellerSubtitle').textContent = `Código: @${currentSeller.code} • Comisión por entrega: $${baseComm}`;
+            document.getElementById('portalSellerSubtitle').textContent = `Código: @${currentSeller.code} • Comisión asignada: ${rate}%`;
             document.getElementById('statSellerCommission').textContent = `$${totalComm}`;
 
             const storeUrl = `${getBaseUrl()}?ref=${encodeURIComponent(currentSeller.code)}`;
@@ -632,6 +634,7 @@
                 const itemsHtml = (order.items || []).map(i => `<li class="text-sm">• ${i.name} x${i.qty} ($${i.price})</li>`).join('');
                 const phoneClean = (order.customerPhone || '').replace(/[^0-9]/g, '');
                 const currentStatus = order.status || 'Pendiente';
+                const orderComm = getOrderCommission(order);
 
                 return `
                     <div class="bg-gray-800 p-5 rounded-2xl border-2 ${currentStatus === 'Entregado' ? 'border-emerald-500' : 'border-retroYellow'} flex flex-col justify-between">
@@ -646,6 +649,10 @@
                                 <span class="text-retroTurquoise font-black text-lg">$${Number(order.total || 0).toFixed(2)}</span>
                             </div>
                             <ul class="mb-3 bg-gray-900 p-3 rounded-xl">${itemsHtml}</ul>
+                            ${currentStatus === 'Entregado'
+                                ? `<p class="text-xs font-extrabold text-emerald-400 bg-emerald-950/50 border border-emerald-700/60 px-3 py-1.5 rounded-lg mb-3">Comisión generada (${getSellerCommissionRate()}%): $${orderComm.toFixed(2)}</p>`
+                                : `<p class="text-xs text-gray-400 mb-3">Comisión al entregar (${getSellerCommissionRate()}%): $${((Number(order.total || 0) * getSellerCommissionRate()) / 100).toFixed(2)}</p>`
+                            }
                             ${order.notes ? `<p class="text-xs text-gray-300 bg-gray-900/70 p-2 rounded-lg mb-3"><b>Nota:</b> ${order.notes}</p>` : ''}
                         </div>
 
@@ -683,9 +690,4 @@
     </script>
 </body>
 </html>
-"""
-
-with open("vendedor.html", "w", encoding="utf-8") as f:
-    f.write(html_code)
-
-print("Wrote vendedor.html successfully")
+Analizando
