@@ -1125,7 +1125,7 @@
                         manualCommission
                     });
                 } else {
-                    await window.addDoc(window.collection(window.db, "199x_sellers"), {
+                    await window.addDoc(window.collection(db, "199x_sellers"), {
                         name,
                         code,
                         password: '',
@@ -1181,7 +1181,7 @@
                 await window.updateDoc(window.doc(window.db, "199x_sellers", id), {
                     password: ''
                 });
-                showAdminToast(`🔐 Contraseña reiniciada para ${sellerLabel}`);
+                showAdminToast(` Contraseña reiniciada para ${sellerLabel}`);
             } catch (err) {
                 console.error("Error reiniciando contraseña:", err);
                 alert("No se pudo reiniciar la contraseña del vendedor.");
@@ -1213,7 +1213,7 @@
 
             const base = getBaseUrl();
             container.innerHTML = globalSellers.map(s => {
-                const storeLink = `${base}index.html?ref=${encodeURIComponent(s.code)}`;
+                const storeLink = `${base}?ref=${encodeURIComponent(s.code)}`;
                 const portalLink = `${base}vendedor.html?user=${encodeURIComponent(s.code)}`;
                 const passStatus = s.password ? 'Contraseña configurada' : 'Pendiente de crear contraseña';
                 const commissionVal = Number(s.manualCommission || 0).toFixed(2);
@@ -1258,4 +1258,3 @@
     </script>
 </body>
 </html>
-```[cite: 2]
