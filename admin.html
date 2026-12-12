@@ -770,13 +770,16 @@
                 list.innerHTML = '';
                 filteredExpenses.forEach(exp => {
                     const div = document.createElement('div');
-                    div.className = 'flex justify-between items-center bg-gray-900 p-3 rounded-xl border border-gray-800';
+                    div.className = 'flex justify-between items-center gap-3 bg-gray-900 p-3 rounded-xl border border-gray-800';
                     div.innerHTML = `
                         <div>
                             <p class="text-sm font-bold text-white">${exp.description}</p>
                             <span class="text-xs text-retroFuchsia">${exp.type} • ${exp.date || ''}</span>
                         </div>
-                        <span class="text-retroFuchsia font-black">-$${exp.amount}</span>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-retroFuchsia font-black">-$${exp.amount}</span>
+                            <button onclick="deleteExpense('${exp.id}')" class="bg-red-600 hover:bg-red-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold">Eliminar</button>
+                        </div>
                     `;
                     list.appendChild(div);
                 });
@@ -1098,6 +1101,17 @@
             alert('¡Egreso registrado con éxito!');
         }
 
+        window.deleteExpense = async function(id) {
+            if (!confirm('¿Seguro que deseas eliminar este egreso?')) return;
+            try {
+                await window.deleteDoc(window.doc(window.db, "199x_accounting", id));
+                showAdminToast('Egreso eliminado');
+            } catch (err) {
+                console.error("Error al eliminar egreso:", err);
+                alert("No se pudo eliminar el egreso.");
+            }
+        };
+
         // Gestión de Vendedores
         function getBaseUrl() {
             const href = window.location.href;
@@ -1258,3 +1272,4 @@
     </script>
 </body>
 </html>
+Analizando
