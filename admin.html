@@ -318,6 +318,13 @@
                     </div>
                 </div>
 
+                <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroTurquoise">
+                    <h3 class="text-lg font-bold text-retroTurquoise mb-3"><i class="fa-solid fa-users"></i> Desglose de Ventas por Vendedor (Entregadas)</h3>
+                    <div id="sellerSalesBreakdownContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <p class="text-gray-400 text-xs">Calculando ventas por vendedor...</p>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
                         <h3 class="text-lg font-bold text-retroYellow mb-4">Registrar Gasto o Pago de Nómina</h3>
@@ -450,7 +457,7 @@
                         notificationSound.play().catch(error => {
                             console.log("El navegador requiere interacción previa para reproducir audio:", error);
                         });
-                        showAdminToast(`🔔 ¡Nuevo pedido de ${newOrder.customerName || 'Cliente'} por $${newOrder.total}!`);
+                        showAdminToast(` ¡Nuevo pedido de ${newOrder.customerName || 'Cliente'} por $${newOrder.total}!`);
                     }
                 });
 
@@ -484,6 +491,7 @@
             window.onSnapshot(window.collection(db, "199x_sellers"), (snapshot) => {
                 globalSellers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderSellers();
+                renderAccounting();
             });
         }
 
@@ -775,7 +783,58 @@
             }
 
             calculateMonthlyMetrics();
+            renderSellerSalesBreakdown(filteredOrders);
         };
+
+        function renderSellerSalesBreakdown(ordersList) {
+            const container = document.getElementById('sellerSalesBreakdownContainer');
+            if (!container) return;
+
+            if (!ordersList || ordersList.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-xs col-span-full">No hay ventas entregadas en este rango o filtro.</p>';
+                return;
+            }
+
+            const breakdown = {};
+
+            ordersList.forEach(order => {
+                const key = (order.sellerCode || 'tienda_general').toLowerCase();
+                const sellerObj = globalSellers.find(s => (s.code || '').toLowerCase() === key);
+                const displayName = sellerObj?.name || order.sellerName || (key === 'tienda_general' ? 'Tienda General' : `@${key}`);
+                const manualCommission = Number(sellerObj?.manualCommission || 0);
+
+                if (!breakdown[key]) {
+                    breakdown[key] = {
+                        name: displayName,
+                        code: key === 'tienda_general' ? '' : `@${key}`,
+                        ordersCount: 0,
+                        totalSales: 0,
+                        manualCommission
+                    };
+                }
+
+                breakdown[key].ordersCount += 1;
+                breakdown[key].totalSales += Number(order.total || 0);
+            });
+
+            const items = Object.values(breakdown).sort((a, b) => b.totalSales - a.totalSales);
+
+            container.innerHTML = items.map(item => `
+                <div class="bg-gray-900 p-4 rounded-2xl border border-gray-700 flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <h4 class="text-sm font-black text-white">${item.name}</h4>
+                            <span class="text-[11px] bg-retroPurple text-retroYellow px-2 py-0.5 rounded font-bold">${item.ordersCount} pedidos</span>
+                        </div>
+                        ${item.code ? `<p class="text-[11px] text-gray-400">${item.code}</p>` : '<p class="text-[11px] text-gray-400">Sin referido</p>'}
+                    </div>
+                    <div class="pt-2 border-t border-gray-800 flex items-baseline justify-between">
+                        <span class="text-xl font-black text-retroTurquoise">$${item.totalSales.toFixed(2)}</span>
+                        <span class="text-xs font-bold text-retroFuchsia">Comisión: $${item.manualCommission.toFixed(2)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
 
         function calculateMonthlyMetrics() {
             const monthlyMap = {};
@@ -1112,6 +1171,23 @@
             }
         };
 
+        window.resetSellerPassword = async function(id, encodedName) {
+            const sellerLabel = decodeURIComponent(encodedName);
+            if (!confirm(`¿Reiniciar la contraseña de ${sellerLabel}? Tendrá que crear una nueva al entrar a su portal.`)) {
+                return;
+            }
+
+            try {
+                await window.updateDoc(window.doc(window.db, "199x_sellers", id), {
+                    password: ''
+                });
+                showAdminToast(`🔐 Contraseña reiniciada para ${sellerLabel}`);
+            } catch (err) {
+                console.error("Error reiniciando contraseña:", err);
+                alert("No se pudo reiniciar la contraseña del vendedor.");
+            }
+        };
+
         window.deleteSeller = async function(id) {
             if (confirm('¿Eliminar este vendedor?')) {
                 await window.deleteDoc(window.doc(window.db, "199x_sellers", id));
@@ -1171,6 +1247,7 @@
 
                         <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-700">
                             <button onclick="setManualCommission('${s.id}')" class="bg-retroYellow text-retroPurple px-3 py-1.5 rounded-lg text-xs font-extrabold">Comisión $</button>
+                            <button onclick="resetSellerPassword('${s.id}', '${encodeURIComponent(s.name || s.code)}')" class="bg-amber-500 text-gray-950 px-3 py-1.5 rounded-lg text-xs font-extrabold hover:opacity-90">Reiniciar Clave</button>
                             <button onclick="editSeller('${s.id}')" class="flex-1 bg-retroTurquoise text-white py-1.5 rounded-lg text-xs font-bold">Editar</button>
                             <button onclick="deleteSeller('${s.id}')" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Eliminar</button>
                         </div>
@@ -1181,4 +1258,4 @@
     </script>
 </body>
 </html>
-```[cite: 2, 4]
+```[cite: 2]
