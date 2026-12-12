@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Administrativo - 199X Coffee</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -20,9 +19,7 @@
             }
         }
     </script>
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Firebase SDKs -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
         import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -58,7 +55,6 @@
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans min-h-screen">
 
-    <!-- PANTALLA DE ACCESO PIN -->
     <div id="pinScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-retroPurple/90 backdrop-blur-md">
         <div class="bg-white text-gray-800 p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-4 border-retroYellow">
             <div class="w-20 h-20 bg-retroYellow rounded-full flex items-center justify-center mx-auto mb-4 text-retroPurple text-3xl shadow-inner">
@@ -82,7 +78,6 @@
         </div>
     </div>
 
-    <!-- PANEL ADMINISTRATIVO PRINCIPAL -->
     <div id="adminPanel" class="hidden min-h-screen flex flex-col">
         <header class="bg-retroPurple border-b-4 border-retroYellow shadow-xl px-6 py-4 flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center space-x-3">
@@ -109,8 +104,6 @@
         </nav>
 
         <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
-            
-            <!-- 1. PEDIDOS EN VIVO -->
             <section id="section-orders" class="admin-section space-y-6">
                 <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-800 p-4 rounded-2xl border border-gray-700">
                     <h2 class="text-xl font-black text-retroYellow">Pedidos Recibidos (Web & Manuales)</h2>
@@ -132,7 +125,6 @@
                 </div>
             </section>
 
-            <!-- 2. PEDIDOS WHATSAPP / MANUAL -->
             <section id="section-whatsapp" class="admin-section hidden space-y-6">
                 <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroTurquoise">
                     <h2 class="text-xl font-bold text-retroTurquoise mb-4"><i class="fa-brands fa-whatsapp"></i> Registrar Pedido Manual (WhatsApp o Local)</h2>
@@ -150,7 +142,6 @@
                 </div>
             </section>
 
-            <!-- 3. GESTIÓN DE MENÚ Y FOTOS -->
             <section id="section-menu" class="admin-section hidden space-y-6">
                 <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroYellow">
                     <h2 id="menuFormTitle" class="text-xl font-bold text-retroYellow mb-4">Agregar Nuevo Producto</h2>
@@ -192,7 +183,6 @@
                             <input type="text" id="prodExtras" placeholder="Extras (ej: Sirope:15, Topping:20)" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-xs">
                         </div>
                         
-                        <!-- SELECTOR DE ESTATUS -->
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-retroYellow mb-1">Estatus del Producto:</label>
                             <select id="prodStatus" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-xs">
@@ -226,12 +216,10 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="adminMenuGrid"></div>
             </section>
 
-            <!-- 4. INVENTARIO -->
             <section id="section-inventory" class="admin-section hidden space-y-6">
                 <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroFuchsia">
                     <h2 class="text-xl font-bold text-retroFuchsia mb-4">Control de Inventario e Insumos</h2>
                     
-                    <!-- TARJETAS DE RESUMEN -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         <div class="bg-gray-900 p-4 rounded-xl border border-gray-700 flex flex-col justify-between">
                             <span class="text-xs text-gray-400 font-bold uppercase">Capital Total en Inventario</span>
@@ -243,7 +231,6 @@
                         </div>
                     </div>
 
-                    <!-- FORMULARIO DE REGISTRO / EDICIÓN -->
                     <form onsubmit="saveInventoryItem(event)" class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6 bg-gray-900 p-4 rounded-xl border border-gray-700">
                         <input type="hidden" id="editingInventoryId">
                         <input type="text" id="invItemName" placeholder="Nombre (ej. Cajas medianas)" required class="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
@@ -253,7 +240,6 @@
                         <button type="submit" id="invSubmitBtn" class="bg-retroFuchsia text-white font-bold py-2 px-4 rounded-xl shadow hover:opacity-90 text-sm">Guardar Insumo</button>
                     </form>
 
-                    <!-- BUSCADOR Y BOTÓN DE CIERRE DE MES -->
                     <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
                         <input type="text" id="inventorySearchInput" oninput="renderInventoryTable()" placeholder=" Buscar insumo en inventario..." class="w-full md:w-80 bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm">
                         <button onclick="performMonthlyClose()" class="w-full md:w-auto bg-retroPurple text-retroYellow font-bold px-4 py-2 rounded-xl text-xs border border-retroYellow shadow hover:opacity-90">
@@ -261,7 +247,6 @@
                         </button>
                     </div>
 
-                    <!-- TABLA DE INVENTARIO -->
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -281,7 +266,6 @@
                 </div>
             </section>
 
-            <!-- 5. CONTABILIDAD Y MÉTRICAS -->
             <section id="section-accounting" class="admin-section hidden space-y-6">
                 <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 flex flex-wrap justify-between items-center gap-4">
                     <div class="flex items-center gap-3">
@@ -346,7 +330,7 @@
                 </div>
             </section>
 
-          <!-- 6. VENDEDORES -->
+            <!-- 6. VENDEDORES -->
             <section id="section-sellers" class="admin-section hidden space-y-6">
                 <div class="bg-gray-800 p-6 rounded-2xl border-2 border-retroTurquoise">
                     <h2 id="sellerFormTitle" class="text-xl font-bold text-retroTurquoise mb-4">Registrar / Editar Vendedor</h2>
@@ -366,7 +350,6 @@
                     <p class="text-gray-400">Cargando vendedores...</p>
                 </div>
             </section>
-
         </main>
     </div>
 
@@ -440,7 +423,6 @@
             const db = window.db;
             if(!db) return;
 
-            // Escuchar Órdenes con Alerta de Sonido y Notificación
             window.onSnapshot(window.collection(db, "199x_orders"), (snapshot) => {
                 if (isInitialOrdersLoad) {
                     isInitialOrdersLoad = false;
@@ -466,13 +448,11 @@
                 renderAccounting();
             });
 
-            // Escuchar Productos
             window.onSnapshot(window.collection(db, "199x_products"), (snapshot) => {
                 globalProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAdminMenu();
             });
 
-            // Escuchar Inventario
             window.onSnapshot(window.collection(db, "199x_inventory"), (snapshot) => {
                 globalInventoryData = [];
                 snapshot.forEach(docSnap => {
@@ -481,13 +461,11 @@
                 renderInventoryTable();
             });
 
-            // Escuchar Gastos
             window.onSnapshot(window.collection(db, "199x_accounting"), (snapshot) => {
                 globalExpenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAccounting();
             });
 
-            // Escuchar Vendedores
             window.onSnapshot(window.collection(db, "199x_sellers"), (snapshot) => {
                 globalSellers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderSellers();
@@ -495,7 +473,6 @@
             });
         }
 
-        // Renderizar Órdenes con Filtros y Botón Eliminar
         window.renderOrders = function() {
             const container = document.getElementById('liveOrdersContainer');
             const statusFilter = document.getElementById('filterOrderStatus')?.value || 'Todos';
@@ -575,7 +552,6 @@
             }
         }
 
-        // Renderizar Inventario con Totales, Stock Inicial y Cierre de Mes
         window.renderInventoryTable = function() {
             const tbody = document.getElementById('inventoryTableBody');
             const searchInput = document.getElementById('inventorySearchInput');
@@ -725,7 +701,6 @@
             }
         };
 
-        // Renderizar Contabilidad y Métricas con Filtros
         window.renderAccounting = function() {
             const filterDate = document.getElementById('accFilterDate')?.value;
             const filterMonth = document.getElementById('accFilterMonth')?.value;
@@ -925,7 +900,6 @@
             });
         }
 
-        // Menú de Productos y Filtros
         window.filterAdminCat = function(cat) {
             currentAdminCat = cat;
             document.querySelectorAll('.admin-cat-btn').forEach(b => {
@@ -1094,7 +1068,6 @@
             }
         }
 
-        // Registrar Pedidos Manuales
         async function saveManualOrder(e) {
             e.preventDefault();
             const customerName = document.getElementById('mClientName').value;
@@ -1151,7 +1124,6 @@
             }
         };
 
-        // Gestión de Vendedores
         function getBaseUrl() {
             const href = window.location.href;
             const base = href.substring(0, href.lastIndexOf('/') + 1);
@@ -1164,7 +1136,6 @@
             const name = document.getElementById('sellerName').value.trim();
             const code = document.getElementById('sellerCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
             const commissionRate = Math.max(0, parseFloat(document.getElementById('sellerCommissionRate').value) || 0);
-            const manualCommission = Math.max(0, parseFloat(document.getElementById('sellerManualCommission').value) || 0);
 
             if (!code) {
                 alert('Escribe un código válido sin espacios (ej. camila).');
@@ -1176,8 +1147,7 @@
                     await window.updateDoc(window.doc(window.db, "199x_sellers", id), {
                         name,
                         code,
-                        commissionRate,
-                        manualCommission
+                        commissionRate
                     });
                 } else {
                     await window.addDoc(window.collection(db, "199x_sellers"), {
@@ -1185,7 +1155,6 @@
                         code,
                         password: '',
                         commissionRate,
-                        manualCommission,
                         active: true
                     });
                 }
@@ -1208,8 +1177,7 @@
             document.getElementById('editingSellerId').value = s.id;
             document.getElementById('sellerName').value = s.name || '';
             document.getElementById('sellerCode').value = s.code || '';
-            document.getElementById('sellerCommissionRate').value = s.commissionRate ?? '';
-            document.getElementById('sellerManualCommission').value = s.manualCommission ?? '';
+            document.getElementById('sellerCommissionRate').value = s.commissionRate ?? s.manualCommission ?? '';
             document.getElementById('sellerFormTitle').innerText = 'Editando Vendedor';
             switchTab('sellers');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1218,7 +1186,7 @@
         window.setManualCommission = async function(id) {
             const s = globalSellers.find(item => item.id === id);
             if (!s) return;
-            const currentRate = parseFloat(s.commissionRate || 0);
+            const currentRate = parseFloat(s.commissionRate ?? s.manualCommission ?? 0);
             const input = prompt(`Asignar porcentaje de comisión (%) para ${s.name}:`, currentRate);
             if (input !== null && !isNaN(input)) {
                 const rate = Math.max(0, parseFloat(input));
@@ -1273,11 +1241,7 @@
                 const storeLink = `${base}?ref=${encodeURIComponent(s.code)}`;
                 const portalLink = `${base}vendedor.html?user=${encodeURIComponent(s.code)}`;
                 const passStatus = s.password ? 'Contraseña configurada' : 'Pendiente de crear contraseña';
-                const rateVal = Number(s.commissionRate || 0);
-                const manualVal = Number(s.manualCommission || 0);
-                const commissionBadge = rateVal > 0
-                    ? `Comisión: ${rateVal}%`
-                    : `Comisión: $${manualVal.toFixed(2)}`;
+                const rateVal = Number(s.commissionRate ?? s.manualCommission ?? 0);
 
                 return `
                     <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroPurple space-y-3">
@@ -1286,7 +1250,7 @@
                                 <h3 class="text-lg font-black text-white">${s.name}</h3>
                                 <p class="text-xs text-retroYellow font-bold">@${s.code} • ${passStatus}</p>
                             </div>
-                            <span class="bg-retroFuchsia text-white text-xs px-2.5 py-1 rounded-full font-bold shrink-0">${commissionBadge}</span>
+                            <span class="bg-retroFuchsia text-white text-xs px-2.5 py-1 rounded-full font-bold shrink-0">Comisión: ${rateVal}%</span>
                         </div>
 
                         <div class="bg-gray-900 p-3 rounded-xl space-y-2 text-xs">
