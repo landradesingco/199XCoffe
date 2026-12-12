@@ -186,7 +186,7 @@
                     <p id="statSellerActiveSales" class="text-3xl font-black text-purple-300 mt-1">$0.00</p>
                 </div>
                 <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroFuchsia">
-                    <span class="text-xs font-bold text-gray-400 uppercase">Comisión Asignada</span>
+                    <span class="text-xs font-bold text-gray-400 uppercase">Comisión Total (Entregadas)</span>
                     <p id="statSellerCommission" class="text-3xl font-black text-retroFuchsia mt-1">$0.00</p>
                 </div>
             </div>
@@ -425,12 +425,32 @@
             activateSellerSession(match);
         };
 
+        function getSellerCommissionAmount() {
+            if (!currentSeller) return 0;
+            const mine = getMyOrders();
+            const delivered = mine.filter(o => (o.status || 'Pendiente') === 'Entregado');
+            if (delivered.length === 0) return 0;
+
+            const manualComm = Number(currentSeller.manualCommission || 0);
+            const rate = Number(currentSeller.commissionRate || 0);
+            const deliveredSum = delivered.reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+            if (manualComm > 0) {
+                return manualComm * delivered.length;
+            }
+            if (rate > 0) {
+                return (deliveredSum * rate) / 100;
+            }
+            return 0;
+        }
+
         function updateSellerHeaderAndStats() {
             if (!currentSeller) return;
-            const commVal = Number(currentSeller.manualCommission || 0).toFixed(2);
+            const totalComm = getSellerCommissionAmount().toFixed(2);
+            const baseComm = Number(currentSeller.manualCommission || 0).toFixed(2);
             document.getElementById('portalSellerTitle').textContent = `Hola, ${currentSeller.name}`;
-            document.getElementById('portalSellerSubtitle').textContent = `Código: @${currentSeller.code} • Comisión manual: $${commVal}`;
-            document.getElementById('statSellerCommission').textContent = `$${commVal}`;
+            document.getElementById('portalSellerSubtitle').textContent = `Código: @${currentSeller.code} • Comisión por entrega: $${baseComm}`;
+            document.getElementById('statSellerCommission').textContent = `$${totalComm}`;
 
             const storeUrl = `${getBaseUrl()}?ref=${encodeURIComponent(currentSeller.code)}`;
             document.getElementById('myPersonalStoreUrl').textContent = storeUrl;
@@ -588,12 +608,12 @@
 
             const deliveredSum = delivered.reduce((sum, o) => sum + Number(o.total || 0), 0);
             const activeSum = active.reduce((sum, o) => sum + Number(o.total || 0), 0);
-            const manualComm = Number(currentSeller.manualCommission || 0);
+            const totalComm = getSellerCommissionAmount();
 
             document.getElementById('statSellerOrdersCount').textContent = mine.length;
             document.getElementById('statSellerDeliveredSales').textContent = `$${deliveredSum.toFixed(2)}`;
             document.getElementById('statSellerActiveSales').textContent = `$${activeSum.toFixed(2)}`;
-            document.getElementById('statSellerCommission').textContent = `$${manualComm.toFixed(2)}`;
+            document.getElementById('statSellerCommission').textContent = `$${totalComm.toFixed(2)}`;
         }
 
         window.renderMyOrders = function() {
@@ -663,4 +683,9 @@
     </script>
 </body>
 </html>
-Analizando
+"""
+
+with open("vendedor.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("Wrote vendedor.html successfully")
