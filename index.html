@@ -71,7 +71,7 @@
     </div>
   </div>
 
- <!-- HEADER -->
+  <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-[#6B21A8] text-white border-b-4 border-[#2E1065] shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
@@ -79,9 +79,10 @@
           <img src="img/logo199X.png" alt="199X Logo" class="w-full h-full object-cover" />
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="font-retro font-extrabold text-xl sm:text-2xl text-[#FFD600]">199X Coffee</span>
             <span class="hidden sm:inline-block text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#06B6D4] text-[#1E1035] border border-[#2E1065]">Est. 1999</span>
+            <span id="referral-badge" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFD600] text-[#1E1035] border border-[#2E1065]"></span>
           </div>
           <p class="text-xs text-purple-200">Postres • Desayunos • Café de Especialidad</p>
         </div>
@@ -254,9 +255,51 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const state = { products: [], cart: [], selectedCategory: 'Todos' };
+    const state = {
+      products: [],
+      cart: [],
+      selectedCategory: 'Todos',
+      sellerCode: '',
+      sellerName: ''
+    };
+
+    function initReferralTracking() {
+      const params = new URLSearchParams(window.location.search);
+      const refParam = (params.get('ref') || '').trim().toLowerCase();
+
+      if (refParam) {
+        localStorage.setItem('199x_ref_seller', refParam);
+      }
+
+      const savedRef = (localStorage.getItem('199x_ref_seller') || '').trim().toLowerCase();
+      if (savedRef) {
+        state.sellerCode = savedRef;
+        state.sellerName = savedRef;
+        const badge = document.getElementById('referral-badge');
+        if (badge) {
+          badge.textContent = `Ref: @${savedRef}`;
+          badge.classList.remove('hidden');
+        }
+      }
+
+      // Escuchar vendedores para obtener su nombre real si existe
+      onSnapshot(collection(db, '199x_sellers'), (snapshot) => {
+        const sellers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (state.sellerCode) {
+          const matched = sellers.find(s => (s.code || '').toLowerCase() === state.sellerCode);
+          if (matched) {
+            state.sellerName = matched.name || matched.code;
+            const badge = document.getElementById('referral-badge');
+            if (badge) {
+              badge.textContent = `Atendido por: ${state.sellerName}`;
+            }
+          }
+        }
+      });
+    }
 
     async function initStore() {
+      initReferralTracking();
       setupDefaultDates();
       startLiveClock();
 
@@ -277,10 +320,10 @@
         const isOpen = day === 0 ? (mins >= 600 && mins < 840) : (mins >= 480 && mins < 1020);
         const pill = document.getElementById('store-status-pill');
         if (isOpen) {
-          pill.textContent = '🟢 ABIERTO AHORA';
+          pill.textContent = ' ABIERTO AHORA';
           pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#2E1065] bg-[#06B6D4] text-[#1E1035]';
         } else {
-          pill.textContent = '🌙 CERRADO (PROGRAMA TU PEDIDO)';
+          pill.textContent = ' CERRADO (PROGRAMA TU PEDIDO)';
           pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#2E1065] bg-[#FFD600] text-[#1E1035]';
         }
       }, 1000);
@@ -526,7 +569,7 @@
         state.cart.push({ cartKey, id: prod.id, name: displayName, price: customPrice, qty: 1 });
       }
       renderCart();
-      showToast(`🛒 Agregado: ${prod.name}`);
+      showToast(` Agregado: ${prod.name}`);
     };
 
     window.updateCartQty = function(cartKey, delta) {
@@ -554,7 +597,7 @@
       document.getElementById('cart-total').textContent = `$${totalAmount.toFixed(2)}`;
 
       if (state.cart.length === 0) {
-        list.innerHTML = `<div class="text-center py-6 text-gray-500 text-sm"><p class="text-3xl mb-1">🛒</p><p class="font-semibold">Tu carrito está vacío</p></div>`;
+        list.innerHTML = `<div class="text-center py-6 text-gray-500 text-sm"><p class="text-3xl mb-1"></p><p class="font-semibold">Tu carrito está vacío</p></div>`;
         return;
       }
       list.innerHTML = state.cart.map(i => `
@@ -571,7 +614,7 @@
 
     window.submitWebOrder = async function(e) {
       e.preventDefault();
-      if (state.cart.length === 0) { showToast('⚠️ Carrito vacío'); return; }
+      if (state.cart.length === 0) { showToast(' Carrito vacío'); return; }
       
       const subtotal = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
       const deliveryType = document.getElementById('cust-delivery-type').value;
@@ -585,6 +628,8 @@
       
       const order = {
         channel: 'Web',
+        sellerCode: state.sellerCode || '',
+        sellerName: state.sellerName || 'Tienda General',
         customerName,
         customerPhone,
         customerAddress,
@@ -604,7 +649,8 @@
         await addDoc(collection(db, '199x_orders'), order);
         
         let itemsText = state.cart.map(i => `- ${i.qty}x ${i.name} ($${(i.price * i.qty).toFixed(2)})`).join('%0A');
-        let waMessage = `Hola! Acabo de hacer el pedido en 199X Coffee.%0A%0A*Cliente:* ${encodeURIComponent(customerName)}%0A*Dirección:* ${encodeURIComponent(customerAddress)}%0A*Tipo:* Envío a domicilio%0A*Fecha/Hora:* ${date} a las ${time}%0A*Total:* $${total.toFixed(2)}%0A%0A*Productos:*%0A${itemsText}%0A%0AAdjunto mi comprobante de transferencia.`;
+        let refLine = state.sellerCode ? `%0A*Vendedor:* ${encodeURIComponent(state.sellerName)} (@${encodeURIComponent(state.sellerCode)})` : '';
+        let waMessage = `Hola! Acabo de hacer el pedido en 199X Coffee.%0A%0A*Cliente:* ${encodeURIComponent(customerName)}${refLine}%0A*Dirección:* ${encodeURIComponent(customerAddress)}%0A*Tipo:* Envío a domicilio%0A*Fecha/Hora:* ${date} a las ${time}%0A*Total:* $${total.toFixed(2)}%0A%0A*Productos:*%0A${itemsText}%0A%0AAdjunto mi comprobante de transferencia.`;
         document.getElementById('whatsapp-send-btn').href = `https://wa.me/18494040514?text=${waMessage}`;
 
         state.cart = [];
@@ -648,3 +694,4 @@
   </script>
 </body>
 </html>
+```[cite: 5]
