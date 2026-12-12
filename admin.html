@@ -1051,20 +1051,28 @@
             const id = document.getElementById('editingSellerId').value;
             const name = document.getElementById('sellerName').value.trim();
             const code = document.getElementById('sellerCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-            const pin = document.getElementById('sellerPin').value.trim();
-            const commission = parseFloat(document.getElementById('sellerCommission').value) || 0;
+            const manualCommission = parseFloat(document.getElementById('sellerManualCommission').value) || 0;
 
             if (!code) {
                 alert('Escribe un código válido sin espacios (ej. camila).');
                 return;
             }
 
-            const data = { name, code, pin, commission, active: true };
             try {
                 if (id) {
-                    await window.updateDoc(window.doc(window.db, "199x_sellers", id), data);
+                    await window.updateDoc(window.doc(window.db, "199x_sellers", id), {
+                        name,
+                        code,
+                        manualCommission
+                    });
                 } else {
-                    await window.addDoc(window.collection(window.db, "199x_sellers"), data);
+                    await window.addDoc(window.collection(window.db, "199x_sellers"), {
+                        name,
+                        code,
+                        password: '',
+                        manualCommission,
+                        active: true
+                    });
                 }
                 resetSellerForm();
             } catch (err) {
@@ -1085,11 +1093,23 @@
             document.getElementById('editingSellerId').value = s.id;
             document.getElementById('sellerName').value = s.name || '';
             document.getElementById('sellerCode').value = s.code || '';
-            document.getElementById('sellerPin').value = s.pin || '';
-            document.getElementById('sellerCommission').value = s.commission || '';
+            document.getElementById('sellerManualCommission').value = s.manualCommission ?? '';
             document.getElementById('sellerFormTitle').innerText = 'Editando Vendedor';
             switchTab('sellers');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.setManualCommission = async function(id) {
+            const s = globalSellers.find(item => item.id === id);
+            if (!s) return;
+            const currentVal = parseFloat(s.manualCommission || 0);
+            const input = prompt(`Asignar comisión manual ($) para ${s.name}:`, currentVal);
+            if (input !== null && !isNaN(input)) {
+                const amount = Math.max(0, parseFloat(input));
+                await window.updateDoc(window.doc(window.db, "199x_sellers", id), {
+                    manualCommission: amount
+                });
+            }
         };
 
         window.deleteSeller = async function(id) {
@@ -1119,14 +1139,17 @@
             container.innerHTML = globalSellers.map(s => {
                 const storeLink = `${base}index.html?ref=${encodeURIComponent(s.code)}`;
                 const portalLink = `${base}vendedor.html?user=${encodeURIComponent(s.code)}`;
+                const passStatus = s.password ? 'Contraseña configurada' : 'Pendiente de crear contraseña';
+                const commissionVal = Number(s.manualCommission || 0).toFixed(2);
+
                 return `
                     <div class="bg-gray-800 p-5 rounded-2xl border-2 border-retroPurple space-y-3">
-                        <div class="flex justify-between items-start">
+                        <div class="flex justify-between items-start gap-2">
                             <div>
                                 <h3 class="text-lg font-black text-white">${s.name}</h3>
-                                <p class="text-xs text-retroYellow font-bold">@${s.code} • PIN: ${s.pin}</p>
+                                <p class="text-xs text-retroYellow font-bold">@${s.code} • ${passStatus}</p>
                             </div>
-                            <span class="bg-retroFuchsia text-white text-xs px-2.5 py-1 rounded-full font-bold">${s.commission || 0}% com.</span>
+                            <span class="bg-retroFuchsia text-white text-xs px-2.5 py-1 rounded-full font-bold shrink-0">Comisión: $${commissionVal}</span>
                         </div>
 
                         <div class="bg-gray-900 p-3 rounded-xl space-y-2 text-xs">
@@ -1146,7 +1169,8 @@
                             </div>
                         </div>
 
-                        <div class="flex gap-2 pt-2 border-t border-gray-700">
+                        <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-700">
+                            <button onclick="setManualCommission('${s.id}')" class="bg-retroYellow text-retroPurple px-3 py-1.5 rounded-lg text-xs font-extrabold">Comisión $</button>
                             <button onclick="editSeller('${s.id}')" class="flex-1 bg-retroTurquoise text-white py-1.5 rounded-lg text-xs font-bold">Editar</button>
                             <button onclick="deleteSeller('${s.id}')" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Eliminar</button>
                         </div>
